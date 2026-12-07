@@ -1,0 +1,23 @@
+{
+  "sdk_version": "0.1.3",
+  "idf_patch_level": "vibepod-sdmmc-errors-v1",
+  "local_backports": ["vibepod-sdmmc-errors-v1", "vibepod-fat-vfs-shutdown-v1", "vibepod-iris-shutdown-v1"],
+  "board": {
+    "id": "vibepod-v1",
+    "target": "esp32s31",
+    "screen": [460, 460],
+    "capabilities": ["display", "touch", "high_speed_usb", "ppa", "audio_output", "pdm_input", "imu", "rtc", "pmu", "sdmmc", "keys", "gamepad"],
+    "iris": {
+      "product_contract": "esp-mosaico/v2",
+      "compatibility_board_id": "esp-mosaico",
+      "recovery_abi": 2,
+      "usb_products": ["ESP-Iris Vibe Pod Sky Hop", "ESP-Iris Vibe Pod Vibe Mode", "ESP-Iris Fake Pod Sky Hop", "ESP-Iris Fake Pod Vibe Mode", "ESP-Iris Vibe Pod"]
+    }
+  },
+  "pins": {
+    "idf": "7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe",
+    "mosaico": "d6aa4a8d3277b0c7ad3d38e54c403f2388814d1e",
+    "utils": "be151ae047014e79a9c7ae0092dd203844499003",
+    "engine": "99acdc58ee43380ef1c7f6eb215c06ee70af8dd8"
+  }
+}

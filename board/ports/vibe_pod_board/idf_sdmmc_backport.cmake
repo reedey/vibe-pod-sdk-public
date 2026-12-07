@@ -1,0 +1,41 @@
+# Include after project(): both IDF component targets must already exist.
+include_guard(GLOBAL)
+idf_build_get_property(vp_idf_path IDF_PATH)
+idf_build_get_property(vp_python PYTHON)
+set(vp_backport_dir "${CMAKE_BINARY_DIR}/vibepod-idf-backport")
+execute_process(COMMAND "${vp_python}" "${CMAKE_CURRENT_LIST_DIR}/idf_sdmmc_backport.py"
+    --idf "${vp_idf_path}" --output "${vp_backport_dir}"
+    RESULT_VARIABLE vp_patch_result OUTPUT_VARIABLE vp_patch_level ERROR_VARIABLE vp_patch_error
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT vp_patch_result EQUAL 0)
+    message(FATAL_ERROR "${vp_patch_error}")
+endif()
+foreach(vp_component IN ITEMS sdmmc esp_driver_sdmmc)
+    if(vp_component STREQUAL "sdmmc")
+        set(vp_relative "components/sdmmc/sdmmc_cmd.c")
+    else()
+        set(vp_relative "components/esp_driver_sdmmc/src/sd_trans_sdmmc.c")
+    endif()
+    idf_component_get_property(vp_lib "${vp_component}" COMPONENT_LIB)
+    set(vp_original "${vp_idf_path}/${vp_relative}")
+    get_target_property(vp_sources "${vp_lib}" SOURCES)
+    set(vp_source_matches 0)
+    foreach(vp_source IN LISTS vp_sources)
+        if(vp_source STREQUAL vp_original)
+            math(EXPR vp_source_matches "${vp_source_matches} + 1")
+        endif()
+    endforeach()
+    if(NOT vp_source_matches EQUAL 1)
+        message(FATAL_ERROR "Expected exactly one original ${vp_relative} in ${vp_lib}")
+    endif()
+    # SOURCE properties are directory scoped: set it where IDF created the target.
+    set_source_files_properties("${vp_original}" TARGET_DIRECTORY "${vp_lib}"
+        PROPERTIES HEADER_FILE_ONLY TRUE)
+    target_sources("${vp_lib}" PRIVATE "${vp_backport_dir}/${vp_relative}")
+    get_filename_component(vp_original_dir "${vp_original}" DIRECTORY)
+    target_include_directories("${vp_lib}" PRIVATE "${vp_original_dir}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${vp_original}")
+endforeach()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_LIST_DIR}/idf_sdmmc_backport.py")
+message(STATUS "Vibe Pod ESP-IDF backport: ${vp_patch_level} (build-local copies)")
