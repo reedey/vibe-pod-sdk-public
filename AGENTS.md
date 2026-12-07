@@ -2,6 +2,12 @@
 
 先读 [README.md](README.md)。开发范围放在用户指定的 `projects/<应用名>/`。用 `python3 sdk.py new projects/<应用名>` 新建工程。Host、浏览器和真机共用 `main/` 中的 C 源码和 `game.sim.json` 清单。
 
+## 仓库维护与同步
+
+本仓是用户及其 agent 的开发入口。可公开分发的 BSP 接口、引擎、构建与试玩工具、开发规则、投稿和安装指南直接在本仓更新。同步规则时以本仓的 main 为准。
+
+Vibe Mode、TF 卡挂载与容错、设备端安装和 Recovery 由内部固件仓维护。恢复更新包、完整 ROM 及校验文件由授权的私有分发渠道交付。公开仓只更新经审核的兼容性要求和用户操作说明，禁止从内部仓整体同步历史或文件。
+
 ## SDK 同步检查
 
 每次开始或恢复开发时检查一次，打包上传前再检查一次。在实际使用的创作者 SDK 仓库运行 `git fetch origin`。用 `git diff <上次检查的提交号> origin/main -- AGENTS.md PUBLISHING.md GAME_DESIGN.md` 查看规则变化，再用 `git show origin/main:<文件名>` 重读变动的文件。首次检查时读完这三个文件。将本次检查的 `git rev-parse origin/main` 结果记入项目开发记录，供下次比较；若 fetch 失败，注明检查未完成并重试。
